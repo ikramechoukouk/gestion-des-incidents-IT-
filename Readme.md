@@ -123,7 +123,7 @@ Au premier lancement, 3 comptes de test sont créés automatiquement :
 ### Étapes
 
 # 1. Cloner le projet
-git clone https://github.com/ikramech/incident-management.git
+git clone https://github.com/ikramech/gestion-des-incidents-IT-.git
 cd GestionIncidents
 
 # 2. Configurer la connexion PostgreSQL dans appsettings.json
