@@ -1,0 +1,80 @@
+@model IEnumerable<GestionIncidents.Models.Incident>
+@using GestionIncidents.Enums
+@{
+    ViewData["Title"] = "Mes Incidents Actifs";
+    Layout = "_TechnicienLayout";
+}
+
+<h2 class="text-2xl font-bold mb-8">Mes Incidents Actifs</h2>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-left">
+        <thead class="bg-gray-50">
+            <tr class="border-b text-sm text-gray-600 uppercase tracking-wider">
+                <th class="py-3 px-4 font-medium">Priorité</th>
+                <th class="py-3 px-4 font-medium">Titre</th>
+                <th class="py-3 px-4 font-medium">Utilisateur</th>
+                <th class="py-3 px-4 font-medium">Service</th>
+                <th class="py-3 px-4 font-medium">Bureau</th>
+                <th class="py-3 px-4 font-medium">Statut</th>
+                <th class="py-3 px-4 font-medium"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr class="border-b hover:bg-gray-50 align-middle">
+                        <td class="py-3 px-4">
+                             @{
+                                var priorityClass = "";
+                                switch (item.Priorite)
+                                {
+                                    case Priorite.Critique: priorityClass = "bg-red-600 text-white animate-pulse"; break;
+                                    case Priorite.Haute: priorityClass = "bg-red-100 text-red-800"; break;
+                                    case Priorite.Moyenne: priorityClass = "bg-yellow-100 text-yellow-800"; break;
+                                    case Priorite.Basse: priorityClass = "bg-gray-100 text-gray-800"; break;
+                                }
+                            }
+                            <span class="px-2.5 py-1 text-xs font-semibold rounded-full @priorityClass">
+                                @item.Priorite
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 font-semibold">@item.Titre</td>
+                        <td class="py-3 px-4">@item.PourUtilisateur?.Prenom @item.PourUtilisateur?.Nom</td>
+                        <td class="py-3 px-4 text-sm text-gray-500">@item.PourUtilisateur?.Service</td>
+                        <td class="py-3 px-4 text-sm text-gray-500">@item.PourUtilisateur?.NumeroBureau</td>
+                        <td class="py-3 px-4">
+                            @{
+                                var statusClass = "";
+                                switch (item.Statut)
+                                {
+                                    case IncidentStatus.Ouvert: statusClass = "bg-green-100 text-green-800"; break;
+                                    case IncidentStatus.Reouvert: statusClass = "bg-cyan-100 text-cyan-800 animate-pulse"; break;
+                                    default: statusClass = "bg-blue-100 text-blue-800"; break;
+                                }
+                            }
+                            <span class="px-2.5 py-1 text-xs font-semibold rounded-full @statusClass">
+                                @item.Statut
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <a asp-action="GererIncident" asp-route-id="@item.Id" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md shadow-sm hover:bg-indigo-700">
+                                Gérer
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center py-8 text-gray-500">
+                        Vous n'avez aucun incident actif assigné.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

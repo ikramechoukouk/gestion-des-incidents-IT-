@@ -1,0 +1,166 @@
+@model GestionIncidents.DTOs.IncidentFormViewModel
+@using GestionIncidents.Enums
+
+@{
+    var title = Model.Id == 0 ? "Créer un incident" : "Modifier l'incident";
+    ViewData["Title"] = title;
+    Layout = "_ResponsableLayout";
+    var isTechnicianDropdownDisabled = Model.Id != 0 && Model.AffecteAId > 0;
+}
+
+<h2 class="text-2xl font-bold mb-8">@title</h2>
+
+<div class="bg-white p-8 rounded-xl shadow-sm max-w-2xl">
+    <form asp-action="UpsertIncident" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-red-600 text-sm mb-4"></div>
+
+        <div class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label asp-for="Titre" class="block text-sm font-medium text-gray-700"></label>
+                    <input asp-for="Titre" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"/>
+                    <span asp-validation-for="Titre" class="text-red-600 text-xs"></span>
+                </div>
+                <div>
+                    <label asp-for="Type" class="block text-sm font-medium text-gray-700"></label>
+                    <select id="incident-type-dropdown" asp-for="Type" class="mt-1 block w-full px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm">
+                        <option value="">-- Sélectionner un type --</option>
+                        <option value="Matériel">Matériel</option>
+                        <option value="Logiciel">Logiciel</option>
+                        <option value="Réseau">Réseau</option>
+                    </select>
+                    <span asp-validation-for="Type" class="text-red-600 text-xs"></span>
+                </div>
+            </div>
+            <div>
+                <label asp-for="Description" class="block text-sm font-medium text-gray-700"></label>
+                <textarea asp-for="Description" rows="4" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"></textarea>
+                <span asp-validation-for="Description" class="text-red-600 text-xs"></span>
+            </div>
+            <div>
+                <label asp-for="PourUtilisateurId" class="block text-sm font-medium text-gray-700"></label>
+                <select asp-for="PourUtilisateurId" asp-items="Model.UtilisateursList" class="mt-1 block w-full px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm">
+                    <option value="">-- Sélectionner un utilisateur --</option>
+                </select>
+                <span asp-validation-for="PourUtilisateurId" class="text-red-600 text-xs"></span>
+            </div>
+
+            <hr/>
+
+            <div id="suggestion-container">
+                @if (Model.TechnicienSuggere != null)
+                {
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Suggestion IA</label>
+                        <div class="mt-1 flex rounded-md shadow-sm">
+                            <div class="relative flex items-stretch flex-grow focus-within:z-10">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                                    <i data-lucide="brain-circuit" class="h-5 w-5"></i>
+                                </span>
+                                <input type="text" readonly value="@Model.TechnicienSuggere.Prenom @Model.TechnicienSuggere.Nom" class="block w-full rounded-none border-gray-300 bg-gray-100 px-4 py-2">
+                            </div>
+                            <button type="button" id="assign-suggested-btn" data-tech-id="@Model.TechnicienSuggere.Id" class="relative -ml-px inline-flex items-center space-x-2 rounded-r-md border border-gray-300 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100">
+                                <span>Confirmer</span>
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div>
+                <label asp-for="AffecteAId" class="block text-sm font-medium text-gray-700">Affectation Manuelle</label>
+                <select asp-for="AffecteAId" asp-items="Model.TechniciensList" 
+                        id="technician-dropdown"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+                        disabled="@isTechnicianDropdownDisabled">
+                    <option value="">-- Sélectionner un technicien --</option>
+                </select>
+                <span asp-validation-for="AffecteAId" class="text-red-600 text-xs"></span>
+            </div>
+            
+            <hr/>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label asp-for="Priorite" class="block text-sm font-medium text-gray-700"></label>
+                    <select asp-for="Priorite" asp-items="Html.GetEnumSelectList<Priorite>()" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"></select>
+                </div>
+                @if (Model.Id != 0)
+                {
+                    <div>
+                        <label asp-for="Statut" class="block text-sm font-medium text-gray-700"></label>
+                        <select asp-for="Statut" asp-items="Html.GetEnumSelectList<IncidentStatus>()" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"></select>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t flex items-center justify-end space-x-4">
+            <a asp-action="Incidents" class="px-6 py-2.5 bg-gray-200 text-gray-800 rounded-lg text-sm font-semibold">Annuler</a>
+            <button type="submit" class="px-6 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold">
+                @if (Model.Id == 0) { <span>Créer l'incident</span> }
+                else { <span>Enregistrer</span> }
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const typeDropdown = document.getElementById('incident-type-dropdown');
+            const suggestionContainer = document.getElementById('suggestion-container');
+            const technicianDropdown = document.getElementById('technician-dropdown');
+
+            function setupAssignButton() {
+                const assignBtn = document.querySelector('#suggestion-container .assign-suggested-btn'); // Cible plus précise
+                if (assignBtn && technicianDropdown) {
+                    assignBtn.addEventListener('click', function() {
+                        const techId = this.dataset.techId;
+                        if (technicianDropdown) {
+                            technicianDropdown.value = techId;
+                        }
+                    });
+                }
+            }
+            
+            setupAssignButton();
+
+            if (typeDropdown) {
+                typeDropdown.addEventListener('change', function() {
+                    const selectedType = this.value;
+                    suggestionContainer.innerHTML = ''; // Vide les anciennes suggestions
+
+                    if (selectedType) {
+                        fetch(`/Responsable/GetSuggestionForType?incidentType=${encodeURIComponent(selectedType)}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data && data.id) {
+                                    const suggestionHtml = `
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Suggestion IA</label>
+                                        <div class="mt-1 flex rounded-md shadow-sm">
+                                            <div class="relative flex items-stretch flex-grow focus-within:z-10">
+                                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                                                    <i data-lucide="brain-circuit" class="h-5 w-5"></i>
+                                                </span>
+                                                <input type="text" readonly value="${data.prenom} ${data.nom}" class="block w-full rounded-none border-gray-300 bg-gray-100 px-4 py-2">
+                                            </div>
+                                            <button type="button" class="assign-suggested-btn relative -ml-px inline-flex items-center space-x-2 rounded-r-md border border-gray-300 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100" data-tech-id="${data.id}">
+                                                <span>Confirmer</span>
+                                            </button>
+                                        </div>
+                                    </div>`;
+                                    suggestionContainer.innerHTML = suggestionHtml;
+                                    lucide.createIcons();
+                                    setupAssignButton();
+                                }
+                            });
+                    }
+                });
+            }
+        });
+    </script>
+}

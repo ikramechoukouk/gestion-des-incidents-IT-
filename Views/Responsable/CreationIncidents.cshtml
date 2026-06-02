@@ -1,0 +1,56 @@
+@model IEnumerable<GestionIncidents.Models.Incident>
+@using GestionIncidents.Enums
+
+@{
+    ViewData["Title"] = "Liste des Incidents";
+    Layout = "_ResponsableLayout";
+}
+
+<div class="flex justify-between items-center mb-8">
+    <h2 class="text-2xl font-bold">Liste des incidents</h2>
+    <a asp-controller="Responsable" asp-action="CreerIncident" class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">
+        <i data-lucide="plus" class="w-5 h-5 mr-2"></i>
+        Créer un Incident
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-left">
+        <thead>
+            <tr class="border-b border-gray-200 bg-gray-50 text-sm text-gray-600">
+                <th class="py-3 px-4 font-medium">Titre</th>
+                <th class="py-3 px-4 font-medium">Pour Utilisateur</th>
+                <th class="py-3 px-4 font-medium">Assigné à</th>
+                <th class="py-3 px-4 font-medium">Statut</th>
+                <th class="py-3 px-4 font-medium">Date Création</th>
+                <th class="py-3 px-4 font-medium text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr class="border-b border-gray-200 hover:bg-gray-50">
+                        <td class="py-3 px-4 font-semibold text-gray-800">@item.Titre</td>
+                        <td class="py-3 px-4 text-sm text-gray-500">@item.PourUtilisateur?.Prenom @item.PourUtilisateur?.Nom</td>
+                        <td class="py-3 px-4 text-sm text-gray-500">@item.AffecteA?.Prenom @item.AffecteA?.Nom</td>
+                        <td class="py-3 px-4 text-sm text-gray-500">@item.Statut</td>
+                        <td class="py-3 px-4 text-sm text-gray-500">@item.DateCreation.ToString("dd/MM/yyyy")</td>
+                        <td class="py-3 px-4 text-center">
+                            <a asp-controller="Responsable" asp-action="ModifierIncident" asp-route-id="@item.Id" title="Modifier" class="text-indigo-600 hover:text-indigo-800">
+                                <i data-lucide="file-pen-line" class="w-5 h-5"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="py-4 px-4 text-center text-gray-500">Aucun incident trouvé.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

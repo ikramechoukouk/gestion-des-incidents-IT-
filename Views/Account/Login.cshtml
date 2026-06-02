@@ -1,0 +1,86 @@
+@model GestionIncidents.DTOs.LoginDto
+@{
+    Layout = null;
+    ViewData["Title"] = "Connexion";
+}
+
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Gestion des Incidents</title>
+   <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .illustration-bg {
+            background-image: url('/images/login.png');
+            background-size: 100% 100%; 
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+    </style>
+</head>
+<body class="h-full bg-white flex items-center justify-center p-4">
+    <div class="flex w-full max-w-4xl h-auto md:h-[600px] bg-white rounded-2xl shadow-2xl overflow-hidden">
+        
+        <div class="hidden md:flex md:w-1/2 illustration-bg items-center justify-center p-8 relative">
+         <div class="absolute inset-0 bg-blue-900/50"></div> 
+            <div class="relative text-center text-white z-10">
+                <h1 class="text-4xl font-bold mb-4">Gestion des Incidents</h1>
+                <p class="text-lg text-indigo-100">Simplifiez le suivi et la résolution de vos problèmes informatiques.</p>
+            </div>
+        </div>
+
+        <div class="w-full md:w-1/2 flex items-center justify-center p-8 sm:p-10">
+            <div class="max-w-md w-full space-y-8">
+                <div>
+                    <div class="flex justify-center mb-4 text-indigo-600">
+                        <i data-lucide="shield-check" class="h-12 w-auto"></i>
+                    </div>
+                    <h2 class="mt-2 text-center text-3xl font-bold tracking-tight text-gray-900">
+                        Connexion
+                    </h2>
+                     <p class="mt-2 text-center text-sm text-gray-600">
+                         Accédez à votre espace de gestion
+                     </p>
+                </div>
+
+                <form asp-action="Login" method="post" class="space-y-6">
+                    <div asp-validation-summary="ModelOnly" class="rounded-md bg-red-50 p-4 text-sm text-red-700"></div>
+
+                    <div>
+                        <label asp-for="Email" class="sr-only">Adresse email</label>
+                        <input asp-for="Email" type="email" autocomplete="email" required placeholder="Adresse email" class="relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm" />
+                        <span asp-validation-for="Email" class="text-red-500 text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="MotDePasse" class="sr-only">Mot de passe</label>
+                        <input asp-for="MotDePasse" type="password" autocomplete="current-password" required placeholder="Mot de passe" class="relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm" />
+                        <span asp-validation-for="MotDePasse" class="text-red-500 text-xs mt-1 block"></span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                         <div class="flex items-center">
+                             <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                             <label for="remember-me" class="ml-2 block text-sm text-gray-900">Se souvenir de moi</label>
+                         </div>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="group relative flex w-full justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors duration-300">
+                            Se connecter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+     </script>
+    <script src="~/lib/lucide/lucide.min.js"></script>
+<script>
+    lucide.createIcons(); 
+</script>
+</body>
+</html>

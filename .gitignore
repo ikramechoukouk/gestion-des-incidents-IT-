@@ -1,0 +1,28 @@
+# Build output
+bin/
+obj/
+
+# Node
+node_modules/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+
+# Visual Studio / Rider
+.vs/
+*.user
+*.suo
+*.tmp
+
+# Secrets / local settings (keep these out of git)
+appsettings.Development.json
+
+# Environment variable files (if you use them)
+.env
+
+# Optional caches
+.cache/
+

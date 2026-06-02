@@ -1,0 +1,81 @@
+@model GestionIncidents.DTOs.DashboardViewModel
+@using GestionIncidents.Enums
+@{
+    ViewData["Title"] = "Tableau de Bord";
+    Layout = "_UtilisateurLayout";
+}
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-violet-100 p-6 rounded-xl shadow-sm flex items-center">
+        <div class="bg-violet-500 p-3 rounded-lg mr-4">
+            <i data-lucide="check-check" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-violet-900">@Model.TotalIncidents</p>
+            <p class="text-sm font-medium text-violet-700">Tous les incidents</p>
+        </div>
+    </div>
+    <div class="bg-yellow-100 p-6 rounded-xl shadow-sm flex items-center">
+        <div class="bg-yellow-500 p-3 rounded-lg mr-4">
+     
+          <i data-lucide="square-check" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-red-900">@Model.IncidentsFermes</p>
+            <p class="text-sm font-medium text-red-700">Incidents fermés</p>
+        </div>
+    </div>
+
+     <div class="bg-red-100 p-6 rounded-xl shadow-sm flex items-center">
+        <div class="bg-red-500 p-3 rounded-lg mr-4">
+     
+            <i data-lucide="siren" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-yellow-900">@Model.IncidentsOuverts</p>
+            <p class="text-sm font-medium text-yellow-700">Incidents ouverts</p>
+        </div>
+    </div>
+</div>
+
+<h3 class="text-xl font-bold mb-4">Derniers incidents</h3>
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-left">
+        <thead class="bg-gray-50">
+            <tr class="border-b text-sm text-gray-600">
+                <th class="py-3 px-4 font-medium">Titre</th>
+                <th class="py-3 px-4 font-medium">Date</th>
+                <th class="py-3 px-4 font-medium">Statut</th>
+                <th class="py-3 px-4 font-medium"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.IncidentsRecents)
+            {
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-3 px-4 font-semibold">@item.Titre</td>
+                    <td class="py-3 px-4 text-sm text-gray-500">@item.DateCreation.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                    <td class="py-3 px-4">
+                        @{
+                             var statusClass = "";
+                             switch (item.Statut)
+                             {
+                                 case IncidentStatus.Ouvert: statusClass = "bg-green-100 text-green-800"; break;
+                                 case IncidentStatus.Reouvert: statusClass = "bg-cyan-100 text-cyan-800"; break;
+                                 case IncidentStatus.EnCours: statusClass = "bg-blue-100 text-blue-800"; break;
+                                 case IncidentStatus.Resolu: statusClass = "bg-green-300 text-green-800"; break;
+                                 case IncidentStatus.Annule: statusClass = "bg-red-100 text-red-800"; break;
+                                 case IncidentStatus.Ferme: statusClass = "bg-gray-200 text-gray-800"; break;
+                                 default: statusClass = "bg-gray-200 text-gray-900"; break;
+                             }
+                        }
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full @statusClass">@item.Statut</span>
+                    </td>
+                   <!-- <td class="py-3 px-4 text-right">
+                        <a asp-action="ModifierIncident" asp-route-id="@item.Id" class="text-indigo-600 hover:underline text-sm">Détails</a>
+                    </td> -->
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

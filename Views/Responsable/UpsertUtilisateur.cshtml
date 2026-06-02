@@ -1,0 +1,67 @@
+@model GestionIncidents.DTOs.UtilisateurFormViewModel
+@using GestionIncidents.Enums
+
+@{
+    var title = Model.Id == 0 ? "Ajouter un utilisateur" : "Modifier l'utilisateur";
+    ViewData["Title"] = title;
+    Layout = "_ResponsableLayout";
+}
+
+<h2 class="text-2xl font-bold mb-8">@title</h2>
+
+<div class="bg-white p-8 rounded-xl shadow-sm max-w-2xl">
+    <form asp-action="UpsertUtilisateur" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="text-red-600 text-sm mb-4 list-disc pl-5"></div>
+
+        <div class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label asp-for="Nom" class="block text-sm font-medium text-gray-700"></label>
+                    <input asp-for="Nom" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"/>
+                    <span asp-validation-for="Nom" class="text-red-600 text-xs"></span>
+                </div>
+                <div>
+                    <label asp-for="Prenom" class="block text-sm font-medium text-gray-700"></label>
+                    <input asp-for="Prenom" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"/>
+                    <span asp-validation-for="Prenom" class="text-red-600 text-xs"></span>
+                </div>
+            </div>
+            <div>
+                <label asp-for="Email" class="block text-sm font-medium text-gray-700"></label>
+                <input asp-for="Email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"/>
+                <span asp-validation-for="Email" class="text-red-600 text-xs"></span>
+            </div>
+            <div>
+                <label asp-for="MotDePasse" class="block text-sm font-medium text-gray-700">Mot de passe</label>
+                @if (Model.Id != 0)
+                {
+                    <small class="text-gray-500">Laissez vide pour ne pas changer.</small>
+                }
+                <input asp-for="MotDePasse" type="password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"/>
+                <span asp-validation-for="MotDePasse" class="text-red-600 text-xs"></span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label asp-for="Service" class="block text-sm font-medium text-gray-700"></label>
+                    <input asp-for="Service" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"/>
+                    <span asp-validation-for="Service" class="text-red-600 text-xs"></span>
+                </div>
+                <div>
+                    <label asp-for="NumeroBureau" class="block text-sm font-medium text-gray-700"></label>
+                    <input asp-for="NumeroBureau" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"/>
+                    <span asp-validation-for="NumeroBureau" class="text-red-600 text-xs"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t flex items-center justify-end space-x-4">
+            <a asp-action="Utilisateurs" class="px-6 py-2.5 bg-gray-200 text-gray-800 rounded-lg text-sm font-semibold">Annuler</a>
+            <button type="submit" class="px-6 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold">
+                @if (Model.Id == 0) { <span>Créer l'utilisateur</span> }
+                else { <span>Enregistrer les modifications</span> }
+            </button>
+        </div>
+    </form>
+</div>

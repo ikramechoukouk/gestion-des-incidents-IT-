@@ -1,0 +1,97 @@
+@model GestionIncidents.DTOs.GererIncidentViewModel
+@using GestionIncidents.Enums
+@{
+    ViewData["Title"] = "Gérer l'incident";
+    Layout = "_TechnicienLayout";
+}
+
+@if (Model.IncidentDetails != null)
+{
+    <div class="max-w-4xl mx-auto space-y-8">
+        
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-sm">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-start mb-6">
+                <div>
+                    <span class="font-mono text-sm text-gray-500">#@Model.IncidentDetails.Id</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mt-1">@Model.IncidentDetails.Titre</h2>
+                </div>
+                <div class="flex items-center space-x-4 mt-4 sm:mt-0">
+                    @{
+                        var priorityClass = "";
+                        switch (Model.IncidentDetails.Priorite) {
+                            case Priorite.Critique: priorityClass = "bg-red-600 text-white"; break;
+                            case Priorite.Haute: priorityClass = "bg-red-100 text-red-800"; break;
+                            case Priorite.Moyenne: priorityClass = "bg-yellow-100 text-yellow-800"; break;
+                            default: priorityClass = "bg-gray-100 text-gray-800"; break;
+                        }
+                    }
+                    <span class="px-3 py-1 text-xs font-semibold rounded-full @priorityClass">@Model.IncidentDetails.Priorite</span>
+                    <span class="px-3 py-1 text-xs font-semibold rounded-full @(Model.IncidentDetails.Statut == IncidentStatus.Reouvert ? "bg-cyan-100 text-cyan-800 animate-pulse" : "bg-blue-100 text-blue-800")">@Model.IncidentDetails.Statut</span>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 pt-6">
+                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6 text-sm">
+                    <div>
+                        <dt class="font-medium text-gray-500">Utilisateur concerné</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">@Model.IncidentDetails.PourUtilisateur?.Prenom @Model.IncidentDetails.PourUtilisateur?.Nom</dd>
+                    </div>
+                     <div>
+                        <dt class="font-medium text-gray-500">Contact Email</dt>
+                        <dd class="mt-1 text-gray-900">@Model.IncidentDetails.PourUtilisateur?.Email</dd>
+                    </div>
+                    <div>
+                        <dt class="font-medium text-gray-500">Service</dt>
+                        <dd class="mt-1 text-gray-900">@Model.IncidentDetails.PourUtilisateur?.Service</dd>
+                    </div>
+                    <div>
+                        <dt class="font-medium text-gray-500">Numéro de Bureau</dt>
+                        <dd class="mt-1 text-gray-900">@Model.IncidentDetails.PourUtilisateur?.NumeroBureau</dd>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <dt class="font-medium text-gray-500">Description du Problème</dt>
+                        <dd class="mt-1 text-gray-900 whitespace-pre-wrap">@Model.IncidentDetails.Description</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-sm">
+            <h3 class="text-lg font-semibold text-gray-800 mb-1">Résolution et Rapport</h3>
+            <p class="text-sm text-gray-500">Rédigez votre rapport pour marquer cet incident comme résolu.</p>
+            
+            <form asp-action="GererIncident" method="post" class="mt-6">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="IncidentId" />
+                <div asp-validation-summary="All" class="text-red-600 text-sm mb-4 bg-red-50 p-3 rounded-md border border-red-200"></div>
+
+                <div>
+                    <label asp-for="Rapport" class="block text-sm font-medium text-gray-700"></label>
+                    <textarea asp-for="Rapport" rows="8" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Décrivez en détail la solution apportée..."></textarea>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-200 flex justify-end items-center">
+                    <a asp-controller="Technicien" asp-action="Index" class="px-6 py-2.5 bg-gray-200 text-gray-800 rounded-lg text-sm font-semibold hover:bg-gray-300 mr-4">
+                        Retour
+                    </a>
+                    <button type="submit" class="flex justify-center items-center px-6 py-2.5 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700">
+                        <i data-lucide="check-circle" class="w-5 h-5 mr-2"></i>
+                        Marquer comme Résolu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+else
+{
+    <div class="bg-white p-8 rounded-xl shadow-sm text-center">
+        <h2 class="text-xl font-bold text-red-600">Erreur</h2>
+        <p class="mt-2 text-gray-600">L'incident demandé n'a pas pu être chargé. Il a peut-être été supprimé ou réassigné.</p>
+        <div class="mt-6">
+            <a asp-controller="Technicien" asp-action="Index" class="px-6 py-2.5 bg-gray-200 text-gray-800 rounded-lg text-sm font-semibold hover:bg-gray-300">
+                Retour à la liste
+            </a>
+        </div>
+    </div>
+}

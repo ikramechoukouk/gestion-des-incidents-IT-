@@ -1,0 +1,120 @@
+<style>
+    #chat-button-tailwind, #chat-window-tailwind {
+        position: fixed;
+        z-index: 9999;
+    }
+    #chat-window-tailwind.hidden, #chat-button-tailwind.hidden {
+        display: none !important;
+    }
+    #chat-messages-tailwind {
+        flex: 1 1 auto;
+        overflow-y: scroll; 
+        padding: 1rem;
+        background-color: #f1f5f9;
+    }
+    #chat-messages-tailwind::-webkit-scrollbar { width: 8px; }
+    #chat-messages-tailwind::-webkit-scrollbar-track { background: #e2e8f0; }
+    #chat-messages-tailwind::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    #chat-messages-tailwind::-webkit-scrollbar-thumb:hover { background: #64748b; }
+</style>
+
+<div id="chat-button-tailwind" class="bottom-8 right-8 cursor-pointer">
+    <div class="w-16 h-16 bg-indigo-600 rounded-full flex items-center justify-center shadow-lg transform hover:scale-110 transition-transform">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"></path></svg>
+    </div>
+</div>
+
+<div id="chat-window-tailwind" class="bottom-28 right-8 w-96 max-w-[90vw] h-[600px] max-h-[80vh] bg-white rounded-xl shadow-2xl flex flex-col hidden">
+    <div class="bg-indigo-600 text-white p-4 rounded-t-xl flex justify-between items-center flex-shrink-0">
+        <h3 class="font-semibold text-lg">Support Assistant</h3>
+        <button id="close-chat-button-tailwind" class="text-white hover:text-gray-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+    </div>
+
+    <div id="chat-messages-tailwind">
+        </div>
+
+    <div class="p-4 border-t border-gray-200 bg-white rounded-b-xl flex-shrink-0">
+        <div class="flex items-center space-x-2">
+            <input type="text" id="chat-input-tailwind" placeholder="Écrivez votre message..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button id="send-chat-button-tailwind" class="p-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+
+<script>
+(function() {
+    if (window.tailwindChatbotInitialized) return;
+    window.tailwindChatbotInitialized = true;
+
+    const chatButton = document.getElementById('chat-button-tailwind');
+    const chatWindow = document.getElementById('chat-window-tailwind');
+    const closeChatButton = document.getElementById('close-chat-button-tailwind');
+    const sendChatButton = document.getElementById('send-chat-button-tailwind');
+    const chatInput = document.getElementById('chat-input-tailwind');
+    const chatMessages = document.getElementById('chat-messages-tailwind');
+    const menuChatLink = document.getElementById('menu-chat-link');
+
+    const openChat = (event) => {
+        if (event) event.preventDefault();
+        chatWindow.classList.remove('hidden');
+        chatButton.classList.add('hidden');
+    };
+    const closeChat = () => {
+        chatWindow.classList.add('hidden');
+        chatButton.classList.remove('hidden');
+    };
+
+    chatButton.addEventListener('click', openChat);
+    closeChatButton.addEventListener('click', closeChat);
+    if (menuChatLink) {
+        menuChatLink.addEventListener('click', openChat);
+    }
+
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/chathub")
+        .build();
+
+    connection.on("ReceiveMessage", function (message) { appendMessage(message, 'bot'); });
+    connection.start().catch(err => console.error("SignalR Connection Error: ", err.toString()));
+
+    const sendMessage = () => {
+        const messageText = chatInput.value.trim();
+        if (messageText) {
+            appendMessage(messageText, 'user');
+            connection.invoke("SendMessage", messageText).catch(err => console.error("SendMessage Error: ", err.toString()));
+            chatInput.value = '';
+        }
+    };
+
+    const appendMessage = (text, sender) => {
+        const msgContainer = document.createElement('div');
+        msgContainer.classList.add('flex', 'mb-4', 'max-w-full');
+        const bubble = document.createElement('div');
+        bubble.classList.add('px-4', 'py-2', 'rounded-lg', 'max-w-xs', 'break-words');
+        bubble.style.whiteSpace = 'pre-wrap'; // This respects the line breaks
+        bubble.textContent = text;
+        if (sender === 'user') {
+            msgContainer.classList.add('justify-end');
+            bubble.classList.add('bg-indigo-500', 'text-white');
+        } else {
+            msgContainer.classList.add('justify-start');
+            bubble.classList.add('bg-gray-200', 'text-gray-800');
+        }
+        msgContainer.appendChild(bubble);
+        chatMessages.appendChild(msgContainer);
+        
+        setTimeout(() => { chatMessages.scrollTop = chatMessages.scrollHeight; }, 0);
+    };
+
+    sendChatButton.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') { sendMessage(); }
+    });
+})();
+</script>

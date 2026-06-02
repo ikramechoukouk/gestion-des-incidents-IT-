@@ -1,0 +1,29 @@
+  body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .sidebar-link.active {
+            background-color: #4f46e5; /* Indigo background for active link */
+            color: #ffffff; /* White text for active link */
+            font-weight: 600;
+        }
+        .sidebar-link {
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar-link:not(.active):hover {
+            background-color: #f3f4f6;
+        }
+       
+        /* Hide scrollbar but allow scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .pagination-link.active {
+            background-color: #ef4444; /* Red background for active page */
+            color: white;
+            border-color: #ef4444;
+        }

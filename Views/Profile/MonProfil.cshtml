@@ -1,0 +1,126 @@
+@using GestionIncidents.DTOs
+@using GestionIncidents.Enums 
+@model GestionIncidents.DTOs.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Mon Profil";
+
+    Layout = Model.Role == UserRole.Utilisateur ? "_UtilisateurLayout" : 
+             Model.Role == UserRole.Technicien ? "_TechnicienLayout" : 
+             "_ResponsableLayout"; 
+    
+    var changePasswordModel = ViewData["ChangePasswordModel"] as ChangePasswordViewModel ?? new ChangePasswordViewModel();
+    var activeTab = ViewData["ActiveTab"] as string ?? "info";
+}
+
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden" x-data="{ activeTab: '@activeTab' }">
+        <div class="p-8">
+            <h2 class="text-2xl font-bold text-gray-800">Mon Profil</h2>
+            <p class="mt-1 text-sm text-gray-500">Gérez vos informations personnelles et votre mot de passe.</p>
+        </div>
+
+        <div class="px-8 border-b border-gray-200">
+            <nav class="-mb-px flex space-x-6">
+                <a href="#" @@click.prevent="activeTab = 'info'" 
+                   :class="{ 'border-indigo-500 text-indigo-600': activeTab === 'info', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': activeTab !== 'info' }"
+                   class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                    Informations Personnelles
+                </a>
+                <a href="#" @@click.prevent="activeTab = 'password'"
+                   :class="{ 'border-indigo-500 text-indigo-600': activeTab === 'password', 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': activeTab !== 'password' }"
+                   class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                    Sécurité
+                </a>
+            </nav>
+        </div>
+
+        <div>
+            <div x-show="activeTab === 'info'" class="p-8">
+                <form asp-controller="Profile" asp-action="MonProfil" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-red-600 text-sm mb-4"></div>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label asp-for="Nom" class="block text-sm font-medium text-gray-700"></label>
+                                <input asp-for="Nom" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+                                <span asp-validation-for="Nom" class="text-red-600 text-xs"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Prenom" class="block text-sm font-medium text-gray-700"></label>
+                                <input asp-for="Prenom" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+                                <span asp-validation-for="Prenom" class="text-red-600 text-xs"></span>
+                            </div>
+                        </div>
+                        <div>
+                            <label asp-for="Email" class="block text-sm font-medium text-gray-700"></label>
+                            <input asp-for="Email" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+                            <span asp-validation-for="Email" class="text-red-600 text-xs"></span>
+                        </div>
+
+                        @if (Model.Role == UserRole.Utilisateur)
+                        {
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label asp-for="Service" class="block text-sm font-medium text-gray-700"></label>
+                                    <input asp-for="Service" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+                                </div>
+                                <div>
+                                    <label asp-for="NumeroBureau" class="block text-sm font-medium text-gray-700"></label>
+                                    <input asp-for="NumeroBureau" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+                                </div>
+                            </div>
+                        }
+                        @if (Model.Role == UserRole.Technicien)
+                        {
+                            <div>
+                                <label asp-for="Specialite" class="block text-sm font-medium text-gray-700"></label>
+                                <select asp-for="Specialite" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm bg-white">
+                                    <option value="">-- Sélectionner --</option>
+                                    <option value="Matériel">Matériel</option>
+                                    <option value="Logiciel">Logiciel</option>
+                                    <option value="Réseau">Réseau</option>
+                                </select>
+                            </div>
+                        }
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-gray-200 flex justify-end">
+                        <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700">Enregistrer les informations</button>
+                    </div>
+                </form>
+            </div>
+
+            <div x-show="activeTab === 'password'" class="p-8">
+                <form asp-controller="Profile" asp-action="ChangerMotDePasse" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="text-red-600 text-sm mb-4"></div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label asp-for="@changePasswordModel.OldPassword" class="block text-sm font-medium text-gray-700">Mot de passe actuel</label>
+                            <input asp-for="@changePasswordModel.OldPassword" type="password" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+                        </div>
+                        <div>
+                            <label asp-for="@changePasswordModel.NewPassword" class="block text-sm font-medium text-gray-700">Nouveau mot de passe</label>
+                            <input asp-for="@changePasswordModel.NewPassword" type="password" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+                        </div>
+                        <div>
+                            <label asp-for="@changePasswordModel.ConfirmPassword" class="block text-sm font-medium text-gray-700">Confirmer le nouveau mot de passe</label>
+                            <input asp-for="@changePasswordModel.ConfirmPassword" type="password" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-200 flex justify-end">
+                        <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700">Enregistrer le mot de passe</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+}

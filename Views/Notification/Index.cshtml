@@ -1,0 +1,85 @@
+@model IEnumerable<GestionIncidents.Models.Notification>
+@* *@
+
+@{
+    ViewData["Title"] = "Mes Notifications";
+
+    string layout;
+    
+    if (User.IsInRole("Responsable"))
+    {
+        layout = "_ResponsableLayout";
+    }
+    else if (User.IsInRole("Technicien"))
+    {
+        layout = "_TechnicienLayout";
+    }
+    else
+    {
+        layout = "_UtilisateurLayout";
+    }
+    Layout = layout;
+}
+
+<div class="max-w-4xl mx-auto">
+    <h2 class="text-2xl font-bold text-gray-800">Notifications</h2>
+    @if (Model != null)
+    {
+        <h3 class="mt-2 text-sm font-medium text-gray-500">Tous (@Model.Count())</h3>
+    }
+
+    <div class="mt-6 space-y-5">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var notif in Model)
+            {
+                // ... Le reste de votre code de vue est parfait et n'a pas besoin de changer
+                string barColor = "bg-gray-400";
+                string tagColor = "bg-gray-100 text-gray-800";
+                string tagText = "Information";
+
+                if (notif.Message.Contains("résolu"))
+                {
+                    barColor = "bg-green-500";
+                    tagColor = "bg-green-100 text-green-800";
+                    tagText = "Incident Résolu";
+                }
+                else if (notif.Message.Contains("créé"))
+                {
+                    barColor = "bg-orange-400";
+                    tagColor = "bg-orange-100 text-orange-800";
+                    tagText = "Incident Créé";
+                }
+                else if (notif.Message.Contains("réouvert"))
+                {
+                    barColor = "bg-cyan-500";
+                    tagColor = "bg-cyan-100 text-cyan-800";
+                    tagText = "Incident Réouvert";
+                }
+
+                <a href="@notif.LinkUrl" class="block">
+                    <div class="flex space-x-4 p-4 rounded-lg @(notif.IsRead ? "bg-white" : "bg-blue-50") shadow-sm hover:shadow-md transition-shadow duration-200">
+                        <div class="w-1 flex-shrink-0 rounded-full @barColor"></div>
+                        <div class="flex-1 space-y-2">
+                            <div>
+                                <span class="px-2.5 py-1 text-xs font-semibold rounded-full @tagColor">@tagText</span>
+                            </div>
+                            <p class="text-sm text-gray-700 leading-relaxed">
+                                @notif.Message
+                            </p>
+                            <p class="text-xs text-gray-500 pt-1">
+                                @notif.DateCreation.ToLocalTime().ToString("dd/MM/yyyy 'à' HH:mm")
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            }
+        }
+        else
+        {
+            <div class="p-8 text-center text-gray-500 bg-white rounded-xl shadow-sm">
+                Vous n'avez aucune notification pour le moment.
+            </div>
+        }
+    </div>
+</div>

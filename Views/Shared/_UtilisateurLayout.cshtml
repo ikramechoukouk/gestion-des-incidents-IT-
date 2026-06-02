@@ -1,0 +1,133 @@
+
+@{
+    var safeName = User?.Identity?.Name ?? "Utilisateur";
+    var initial = safeName.Length > 0 ? char.ToUpperInvariant(safeName[0]).ToString() : "?";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Espace Utilisateur</title>
+  <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true">
+
+    <style>
+        .sidebar-link.active {
+            background-color: white;
+            color: #4338ca; /* text-indigo-700 */
+            font-weight: 600; /* semibold */
+        }
+        .sidebar-link.active i {
+            color: #4338ca; /* text-indigo-700 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+    <div class="flex h-screen">
+        <aside class="w-64 flex-shrink-0 bg-indigo-600 flex flex-col">
+            <div class="h-16 flex items-center justify-center">
+                <h1 class="text-xl font-bold text-white tracking-wider">Mon Espace</h1>
+            </div>
+    
+            <nav class="flex-1 px-4 py-4 space-y-2">
+                <a asp-controller="Utilisateur" asp-action="Index" class="sidebar-link flex items-center px-4 py-2.5 text-indigo-100 rounded-lg hover:bg-white/10 transition-colors duration-200">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>Tableau de bord
+                </a>
+
+                <a asp-controller="Utilisateur" asp-action="MesIncidents" class="sidebar-link flex items-center px-4 py-2.5 text-indigo-100 rounded-lg hover:bg-white/10 transition-colors duration-200">
+                    <i data-lucide="list-checks" class="w-5 h-5 mr-3"></i> Mes Incidents
+                </a>
+                <a asp-controller="Utilisateur" asp-action="CreerIncident" class="sidebar-link flex items-center px-4 py-2.5 text-indigo-100 rounded-lg hover:bg-white/10 transition-colors duration-200">
+                    <i data-lucide="plus-circle" class="w-5 h-5 mr-3"></i> Créer un Incident
+                </a>
+                <a asp-controller="Notification" asp-action="Index" class="sidebar-link flex items-center px-4 py-2.5 text-indigo-100 rounded-lg hover:bg-white/10 transition-colors duration-200 relative">
+                    <i data-lucide="bell" class="w-5 h-5 mr-3"></i> Notifications
+                </a>
+                <a asp-controller="Profile" asp-action="MonProfil" class="sidebar-link flex items-center px-4 py-2.5 text-indigo-100 rounded-lg hover:bg-white/10 transition-colors duration-200">
+                    <i data-lucide="user-cog" class="w-5 h-5 mr-3"></i> Mon Profil
+                </a>
+                <a href="#" id="menu-chat-link" class="sidebar-link flex items-center px-4 py-2.5 text-indigo-100 rounded-lg hover:bg-white/10 transition-colors duration-200 relative">
+                    <i data-lucide="bot" class="w-5 h-5 mr-3"></i> Chatbot
+                </a>
+            </nav>
+
+            <div class="px-4 py-4 mt-auto">
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="w-full flex items-center px-4 py-2.5 text-indigo-100 rounded-lg hover:bg-red-500/20 transition-colors duration-200">
+                        <i data-lucide="log-out" class="w-5 h-5 mr-3"></i>Déconnexion
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col overflow-y-auto">
+             <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-end px-8">
+                 <div class="flex items-center space-x-6">
+                      @await Component.InvokeAsync("Notifications")
+                      <div class="flex items-center space-x-3">
+                          <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-lg">@initial</div>
+                          <div>
+                              <p class="font-semibold text-sm text-slate-700">@safeName</p>
+                              <p class="text-xs text-slate-500">Utilisateur</p>
+                          </div>
+                      </div>
+                 </div>
+             </header>
+            
+            <div class="flex-1 p-6 lg:p-8">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    @* ... (votre modal 'report-modal' reste ici) ... *@
+    
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: '@Html.Raw(TempData["SuccessMessage"])',
+                showConfirmButton: false,
+                timer: 3500,
+                timerProgressBar: true
+            });
+        </script>
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            lucide.createIcons();
+
+            const currentPath = window.location.pathname;
+            const sidebarLinks = document.querySelectorAll('.sidebar-link');
+            let bestMatch = null;
+
+            sidebarLinks.forEach(link => {
+                const linkPath = link.getAttribute('href');
+                if (linkPath && linkPath !== '#' && currentPath.toLowerCase().startsWith(linkPath.toLowerCase())) {
+                    if (!bestMatch || linkPath.length > bestMatch.getAttribute('href').length) {
+                        bestMatch = link;
+                    }
+                }
+            });
+
+            if (bestMatch) {
+                bestMatch.classList.add('active');
+            }
+        });
+    </script>
+    <script src="~/lib/lucide/lucide.min.js"></script>
+<script>
+    lucide.createIcons(); // Initialise toutes les icônes <i data-lucide="...">
+</script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+   <partial name="_ChatbotPartial_Tailwind" />
+</body>
+</html>

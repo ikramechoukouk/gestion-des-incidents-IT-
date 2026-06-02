@@ -1,0 +1,322 @@
+@model GestionIncidents.DTOs.IncidentListViewModel
+@using GestionIncidents.Enums
+
+@{
+    ViewData["Title"] = "Liste des Incidents";
+    Layout = "_ResponsableLayout";
+}
+
+<div class="flex justify-between items-center mb-8">
+    <h2 class="text-2xl font-bold">Liste des incidents</h2>
+
+    <div class="flex items-center space-x-4">
+        <form asp-action="Incidents" method="get">
+            <div class="relative">
+                <i data-lucide="filter" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"></i>
+                <select name="typeFiltre" id="typeFiltre" 
+                        onchange="this.form.submit()"
+                        class="w-56 bg-white rounded-lg pl-10 pr-4 py-2 border appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    
+                    <option value="" disabled selected="@(string.IsNullOrEmpty(Model.TypeFiltre))">
+                        Filtrer par type...
+                    </option>
+                    @foreach (var type in Model.AvailableTypes)
+                    {
+                        <option value="@type" selected="@(type == Model.TypeFiltre)">
+                            @type
+                        </option>
+                    }
+                </select>
+            </div>
+        </form>
+
+        <a asp-action="CreerIncident" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-semibold text-sm rounded-lg shadow-sm hover:bg-indigo-700">
+            <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
+            Créer un Incident
+        </a>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-left">
+        <thead class="bg-gray-50">
+            <tr class="border-b border-gray-200 text-sm text-gray-600 uppercase tracking-wider">
+                <th class="py-3 px-4 font-medium">ID</th>
+                <th class="py-3 px-4 font-medium">Titre</th>
+                <th class="py-3 px-4 font-medium">Pour Utilisateur</th>
+                <th class="py-3 px-4 font-medium">Type</th>
+                <th class="py-3 px-4 font-medium">Priorité</th>
+                <th class="py-3 px-4 font-medium">Statut</th>
+                <th class="py-3 px-4 font-medium">Assigné à</th>
+                <th class="py-3 px-4 font-medium">Suggestion Auto</th>
+                <th class="py-3 px-4 font-medium">Affectation Manuelle</th>
+                <th class="py-3 px-4 font-medium text-center">Actions</th>
+            </tr>
+        </thead>
+        
+        <tbody>
+            @foreach (var row in Model.Incidents)
+            {
+                <tr class="border-b border-gray-200 hover:bg-gray-50 align-middle">
+                    <td class="py-3 px-4 font-mono text-sm text-gray-500">#@row.Incident.Id</td>
+                    <td class="py-3 px-4 font-semibold text-gray-800">@row.Incident.Titre</td>
+                    <td class="py-3 px-4">@row.Incident.PourUtilisateur?.Prenom @row.Incident.PourUtilisateur?.Nom</td>
+                    <td class="py-3 px-4 text-sm text-gray-600">@row.Incident.Type</td>
+                    <td class="py-3 px-4">
+                        @{
+                            var priorityClass = row.Incident.Priorite switch
+                            {
+                                Priorite.Critique => "bg-red-600 text-white animate-pulse",
+                                Priorite.Haute => "bg-red-100 text-red-800",
+                                Priorite.Moyenne => "bg-yellow-100 text-yellow-800",
+                                Priorite.Basse => "bg-gray-100 text-gray-800",
+                                _ => ""
+                            };
+                        }
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full @priorityClass">
+                            @row.Incident.Priorite.ToString()
+                        </span>
+                    </td>
+                    <td class="py-3 px-4">
+                        @{
+                            var statusClass = row.Incident.Statut switch
+                            {
+                                IncidentStatus.Ouvert => "bg-green-100 text-green-800",
+                                IncidentStatus.Reouvert => "bg-cyan-100 text-cyan-800",
+                                IncidentStatus.EnCours => "bg-blue-100 text-blue-800",
+                                IncidentStatus.Resolu => "bg-green-300 text-green-800",
+                                IncidentStatus.Annule => "bg-red-100 text-red-800",
+                                IncidentStatus.Ferme => "bg-gray-200 text-gray-800",
+                                _ => "bg-gray-200 text-gray-900"
+                            };
+                        }
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full @statusClass">
+                            @row.Incident.Statut.ToString()
+                        </span>
+                    </td>
+                    <td class="py-3 px-4">
+                        @if (row.Incident.AffecteA != null)
+                        {
+                            <span class="font-semibold text-gray-900">@row.Incident.AffecteA.Prenom @row.Incident.AffecteA.Nom</span>
+                        }
+                        else
+                        {
+                            <div class="flex flex-col">
+                                <span class="text-xs italic text-gray-500">Non assigné</span>
+                                @if (Model.Settings.AutoAssignEnabled && row.Incident.Statut == IncidentStatus.Ouvert)
+                                {
+                                    <span class="text-xs text-orange-600 auto-assign-timer" 
+                                          data-creation-date="@row.Incident.DateCreation.ToString("o")"
+                                          data-timeout-minutes="@Model.Settings.AutoAssignTimeoutMinutes">
+                                        Calcul en cours...
+                                    </span>
+                                }
+                            </div>
+                        }
+                    </td>
+                    <td class="py-3 px-4">
+                        @if (row.Incident.AffecteAId == null && row.TechnicienSuggere != null)
+                        {
+                            <form asp-action="AssignerIncident" method="post" class="flex items-center gap-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="incidentId" value="@row.Incident.Id" />
+                                <input type="hidden" name="technicienId" value="@row.TechnicienSuggere.Id" />
+                                <span class="text-sm text-blue-600 italic">@row.TechnicienSuggere.Prenom</span>
+                                <button type="submit" class="px-2 py-1 text-xs font-semibold text-white bg-blue-800 rounded hover:bg-blue-600" title="Confirmer la suggestion">
+                                    Confirmer
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-gray-400">-</span>
+                        }
+                    </td>
+                    <td class="py-3 px-4">
+                        @if (row.Incident.AffecteAId == null)
+                        {
+                            <button type="button" class="manual-assign-btn px-3 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 rounded hover:bg-gray-200" data-incident-id="@row.Incident.Id">
+                                Choisir...
+                            </button>
+                        }
+                        else
+                        {
+                            <span class="text-gray-400">-</span>
+                        }
+                    </td>
+                    
+                    <td class="py-3 px-4">
+    <div class="flex items-center justify-center">
+
+        <div class="grid w-24 grid-cols-3 items-center justify-items-center gap-x-2">
+
+            <a asp-action="ModifierIncident" asp-route-id="@row.Incident.Id" title="Modifier"
+               class="text-indigo-600 p-1 rounded-full hover:bg-indigo-100 transition-colors duration-200">
+                <i data-lucide="file-pen-line" class="w-5 h-5"></i>
+            </a>
+
+            <form asp-action="SupprimerIncident" asp-route-id="@row.Incident.Id" method="post"
+                  id="delete-form-@row.Incident.Id">
+                @Html.AntiForgeryToken()
+                <button type="button"
+                        class="delete-btn text-red-600 p-1 rounded-full hover:bg-red-100 transition-colors duration-200"
+                        title="Supprimer"
+                        data-form-id="delete-form-@row.Incident.Id"
+                        data-entity-type="l'incident"
+                        data-user-name="@row.Incident.Titre">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </button>
+            </form>
+
+            @if ((row.Incident.Statut == IncidentStatus.Resolu || row.Incident.Statut == IncidentStatus.Ferme) && !string.IsNullOrEmpty(row.Incident.Rapport))
+            {
+                <button type="button" title="Voir le rapport"
+                        class="view-report-btn text-gray-500 p-1 rounded-full hover:bg-gray-100 transition-colors duration-200"
+                        data-title="@row.Incident.Titre" data-rapport="@row.Incident.Rapport">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                </button>
+            }
+            else
+            {
+                <div></div>
+            }
+        </div>
+    </div>
+</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div id="report-modal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-start justify-center z-50 pt-20">
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-2xl p-6 relative">
+        <h3 id="report-modal-title" class="text-lg font-bold mb-4 border-b pb-4">
+            Rapport de résolution
+        </h3>
+        
+     
+        <div id="report-modal-content" 
+             class="mt-4 text-gray-700 whitespace-pre-wrap max-h-96 overflow-y-auto bg-blue-200 p-4 rounded-lg">
+        </div>
+        
+        <div class="flex justify-end gap-2 mt-6 pt-4 border-t">
+            <button type="button" id="report-modal-close-btn" 
+                    class="px-6 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
+                Fermer
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        //
+        //
+         document.addEventListener('DOMContentLoaded', function() {
+          
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    
+                    const formId = this.dataset.formId;
+                    const entityName = this.dataset.entityName;
+                    const formToSubmit = document.getElementById(formId);
+
+                    Swal.fire({
+                        title: 'Êtes-vous sûr ?',
+                        text: `Vous êtes sur le point de supprimer ${entityName}. Cette action est irréversible !`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Oui, supprimer !',
+                        cancelButtonText: 'Annuler'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            formToSubmit.submit();
+                        }
+                    });
+                });
+            });
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+         
+            const allTechnicians = @Html.Raw(ViewData["AllTechniciensJson"]);
+
+    
+            const manualAssignModal = document.getElementById('manual-assign-modal');
+            if (manualAssignModal) {
+                const incidentIdInput = document.getElementById('manual-assign-incident-id');
+                const technicianSelect = document.getElementById('manual-assign-technicien-id');
+                const cancelBtn = document.getElementById('manual-assign-cancel-btn');
+
+                const openManualAssignModal = (button) => {
+                    incidentIdInput.value = button.dataset.incidentId;
+                    
+                    technicianSelect.innerHTML = '<option value="">-- Sélectionner un technicien --</option>';
+                    if (allTechnicians) {
+                        allTechnicians.forEach(tech => {
+                            const option = document.createElement('option');
+                            option.value = tech.Value;
+                            option.textContent = tech.Text;
+                            technicianSelect.appendChild(option);
+                        });
+                    }
+                    
+                    manualAssignModal.classList.remove('hidden');
+                    manualAssignModal.classList.add('flex');
+                };
+
+                const closeManualAssignModal = () => {
+                    manualAssignModal.classList.remove('flex');
+                    manualAssignModal.classList.add('hidden');
+                };
+
+                document.body.addEventListener('click', function(event) {
+                    const assignButton = event.target.closest('.manual-assign-btn');
+                    if (assignButton) {
+                        openManualAssignModal(assignButton);
+                    }
+                });
+
+                if(cancelBtn) {
+                    cancelBtn.addEventListener('click', closeManualAssignModal);
+                }
+            }
+            const reportModal = document.getElementById('report-modal');
+            if (reportModal) {
+                const reportModalTitle = document.getElementById('report-modal-title');
+                const reportModalContent = document.getElementById('report-modal-content');
+                const reportModalCloseBtn = document.getElementById('report-modal-close-btn');
+
+                const openReportModal = (button) => {
+                    reportModalTitle.textContent = `Rapport de résolution : ${button.dataset.title}`;
+                    reportModalContent.textContent = button.dataset.rapport;
+                    reportModal.classList.remove('hidden');
+                    reportModal.classList.add('flex');
+                };
+
+                const closeReportModal = () => {
+                    reportModal.classList.remove('flex');
+                    reportModal.classList.add('hidden');
+                };
+
+                document.querySelectorAll('.view-report-btn').forEach(button => {
+                    button.addEventListener('click', () => openReportModal(button));
+                });
+                
+                reportModalCloseBtn.addEventListener('click', closeReportModal);
+                reportModal.addEventListener('click', e => { 
+                    if (e.target === reportModal) closeReportModal(); 
+                });
+            }
+            function updateTimers() {
+           
+            }
+            setInterval(updateTimers, 1000);
+            updateTimers();
+        });
+    </script>
+}

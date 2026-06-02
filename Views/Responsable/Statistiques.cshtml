@@ -1,0 +1,41 @@
+@model GestionIncidents.DTOs.SatisfactionStatsViewModel
+@{
+    ViewData["Title"] = "Statistiques de Satisfaction";
+    Layout = "_ResponsableLayout";
+}
+
+<h2 class="text-2xl font-bold mb-8">Statistiques de Satisfaction</h2>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-xl shadow-sm">
+        <p class="text-sm font-medium text-gray-500">Note moyenne globale</p>
+        <p class="text-3xl font-bold text-indigo-600 mt-1">@Model.AverageSatisfaction.ToString("0.0") / 5</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm">
+        <p class="text-sm font-medium text-gray-500">Total des incidents notés</p>
+        <p class="text-3xl font-bold text-indigo-600 mt-1">@Model.TotalRatedIncidents</p>
+    </div>
+</div>
+
+<h3 class="text-xl font-bold mb-4">Performance par Technicien</h3>
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-left">
+        <thead class="bg-gray-50">
+            <tr class="border-b text-sm text-gray-600">
+                <th class="py-3 px-4 font-medium">Technicien</th>
+                <th class="py-3 px-4 font-medium">Incidents Notés</th>
+                <th class="py-3 px-4 font-medium">Note Moyenne</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tech in Model.TechniciansStats)
+            {
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-3 px-4 font-semibold">@tech.TechnicianName</td>
+                    <td class="py-3 px-4">@tech.RatedIncidentsCount</td>
+                    <td class="py-3 px-4 font-semibold text-indigo-600">@tech.AverageScore.ToString("0.00") / 5</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

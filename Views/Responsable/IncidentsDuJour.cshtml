@@ -1,0 +1,82 @@
+@model IEnumerable<GestionIncidents.Models.Incident>
+@using GestionIncidents.Enums
+
+@{
+    ViewData["Title"] = "Incidents du Jour";
+    Layout = "_ResponsableLayout";
+}
+
+<div class="flex justify-between items-center mb-8">
+    <h2 class="text-2xl font-bold">Liste des incidents du jour</h2>
+    <a asp-action="CreerIncident" class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">
+        <i data-lucide="plus" class="w-5 h-5 mr-2"></i>
+        Créer un Incident
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-left">
+        <thead class="bg-gray-50">
+            <tr class="border-b border-gray-200 text-sm text-gray-600 uppercase tracking-wider">
+                <th class="py-3 px-4 font-medium">Titre</th>
+                <th class="py-3 px-4 font-medium">Pour Utilisateur</th>
+                <th class="py-3 px-4 font-medium">Assigné à</th>
+                <th class="py-3 px-4 font-medium">Statut</th>
+                <th class="py-3 px-4 font-medium">Heure Création</th>
+                <th class="py-3 px-4 font-medium text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr class="border-b border-gray-200 hover:bg-gray-50">
+                        <td class="py-3 px-4 font-semibold">@item.Titre</td>
+                        <td class="py-3 px-4">@item.PourUtilisateur?.Prenom @item.PourUtilisateur?.Nom</td>
+                        <td class="py-3 px-4">
+                            @if(item.AffecteA != null)
+                            {
+                                <span>@item.AffecteA.Prenom @item.AffecteA.Nom</span>
+                            }
+                            else
+                            {
+                                <span class="text-xs italic text-gray-500">Non assigné</span>
+                            }
+                        </td>
+                        <td class="py-3 px-4">
+                            @{
+                                var statusClass = "";
+                                switch (item.Statut)
+                                {
+                                    case IncidentStatus.Ouvert: statusClass = "bg-green-100 text-green-800"; break;
+                                    case IncidentStatus.Reouvert: statusClass = "bg-cyan-100 text-cyan-800"; break;
+                                    case IncidentStatus.EnCours: statusClass = "bg-blue-100 text-blue-800"; break;
+                                    case IncidentStatus.Resolu: statusClass = "bg-green-300 text-green-800"; break;
+                                    case IncidentStatus.Annule: statusClass = "bg-red-100 text-red-800"; break;
+                                    case IncidentStatus.Ferme: statusClass = "bg-gray-200 text-gray-800"; break;
+                                    default: statusClass = "bg-gray-200 text-gray-900"; break;
+                                }
+                            }
+                            <span class="px-2.5 py-1 text-xs font-semibold rounded-full @statusClass">
+                                @item.Statut.ToString()
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-sm text-gray-500">@item.DateCreation.ToLocalTime().ToString("HH:mm")</td>
+                        <td class="py-3 px-4 text-center">
+                            <a asp-action="ModifierIncident" asp-route-id="@item.Id" title="Modifier" class="text-indigo-600 hover:text-indigo-800">
+                                <i data-lucide="file-pen-line" class="w-5 h-5"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="py-4 px-4 text-center text-gray-500">Aucun incident créé aujourd'hui.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

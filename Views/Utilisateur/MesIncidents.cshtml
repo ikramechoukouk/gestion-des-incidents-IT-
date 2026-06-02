@@ -1,0 +1,232 @@
+@model IEnumerable<GestionIncidents.Models.Incident>
+@using GestionIncidents.Enums
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Xsrf
+@{
+    ViewData["Title"] = "Mes Incidents";
+    Layout = "_UtilisateurLayout";
+
+    var statusColors = new Dictionary<IncidentStatus, string> {
+        { IncidentStatus.Ouvert, "bg-green-100 text-green-800" },
+        { IncidentStatus.Reouvert, "bg-cyan-100 text-cyan-800" },
+        { IncidentStatus.EnCours, "bg-blue-100 text-blue-800" },
+        { IncidentStatus.Resolu, "bg-green-300 text-green-800" },
+        { IncidentStatus.Annule, "bg-red-100 text-red-800" },
+        { IncidentStatus.Ferme, "bg-gray-200 text-gray-800" }
+    };
+}
+
+<h2 class="text-2xl font-bold mb-8">Historique de mes incidents</h2>
+
+<input type="hidden" id="RequestVerificationToken" name="__RequestVerificationToken" value="@Xsrf.GetAndStoreTokens(Context).RequestToken" />
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full text-left">
+        <thead class="bg-gray-50">
+            <tr class="border-b border-gray-200 bg-gray-50 text-sm text-gray-600">
+                <th class="py-3 px-4 font-medium">Titre</th>
+                <th class="py-3 px-4 font-medium">Type</th>
+                <th class="py-3 px-4 font-medium">Statut</th>
+                <th class="py-3 px-4 font-medium">Date</th>
+                <th class="py-3 px-4 font-medium text-center">Satisfaction</th>
+                <th class="py-3 px-4 font-medium text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr class="border-b border-gray-200 hover:bg-gray-50">
+                        <td class="py-3 px-4 font-semibold">@item.Titre</td>
+                        <td class="py-3 px-4">@item.Type</td>
+                        <td class="py-3 px-4">
+                            @{
+                                var colorClass = statusColors.GetValueOrDefault(item.Statut, "bg-gray-100");
+                            }
+                            <span class="px-2 py-1 font-semibold leading-tight text-xs rounded-full @colorClass">
+                                @item.Statut
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-sm">@item.DateCreation.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td class="py-3 px-4">
+                            @if (item.Statut == IncidentStatus.Resolu || item.Statut == IncidentStatus.Ferme)
+                            {
+                                if (item.Satisfaction == null)
+                                {
+                                    <div class="flex items-center justify-center satisfaction-container" data-incident-id="@item.Id" title="Donner une note">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <button type="button" data-note="@i" class="satisfaction-star text-gray-300 hover:text-yellow-400">
+                                                <i data-lucide="star" class="w-5 h-5"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="flex items-center justify-center text-yellow-400" title="Votre note : @item.Satisfaction / 5">
+                                        @for (int i = 1; i <= (item.Satisfaction ?? 0); i++)
+                                        {
+                                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                                        }
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="flex justify-center">-</div>
+                            }
+                        </td>
+
+                        <td class="py-3 px-4">
+                            <div class="flex items-center justify-center space-x-4">
+                                @if (item.Statut == IncidentStatus.Ouvert)
+                                {
+                                    <form asp-action="AnnulerIncident" asp-route-id="@item.Id" method="post" class="cancel-form flex items-center">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" title="Annuler" class="text-red-600 p-1 rounded-full hover:bg-red-100 transition-colors duration-200">
+                                            <i data-lucide="x-circle" class="w-5 h-5"></i>
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (item.Statut == IncidentStatus.Resolu || item.Statut == IncidentStatus.Ferme)
+                                {
+                                    <form asp-action="ReouvrirIncident" asp-route-id="@item.Id" method="post" class="reopen-form flex items-center">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" title="Réouvrir l'incident" class="text-blue-600 p-1 rounded-full hover:bg-blue-100 transition-colors duration-200">
+                                            <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+                                        </button>
+                                    </form>
+                                }
+
+                                @if((item.Statut == IncidentStatus.Resolu || item.Statut == IncidentStatus.Ferme) && !string.IsNullOrEmpty(item.Rapport))
+                                {
+                                    <button type="button" title="Voir le rapport" class="view-report-btn text-gray-500 p-1 rounded-full hover:bg-gray-100 transition-colors duration-200"
+                                            data-title="@item.Titre" data-rapport="@item.Rapport">
+                                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                        </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="6" class="py-4 px-4 text-center text-gray-500">Vous n'avez aucun incident.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div id="report-modal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-start justify-center z-50 pt-20">
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-2xl p-6 relative">
+        <h3 id="report-modal-title" class="text-lg font-bold mb-4 border-b pb-4">
+            Rapport de résolution
+        </h3>
+        
+        <div id="report-modal-content" class="mt-4 text-gray-700 whitespace-pre-wrap max-h-96 overflow-y-auto bg-pink-100 p-4 rounded-lg">
+        </div>
+        
+        <div class="flex justify-end gap-2 mt-6 pt-4 border-t">
+            <button type="button" id="report-modal-close-btn" class="px-6 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
+                Fermer
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        
+        
+        document.querySelectorAll('.cancel-form').forEach(form => {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                Swal.fire({
+                    title: 'Voulez-vous vraiment annuler ?', text: "Cette action est irréversible.", icon: 'warning',
+                    showCancelButton: true, confirmButtonColor: '#d33', cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Oui, annuler !', cancelButtonText: 'Non'
+                }).then((result) => {
+                    if (result.isConfirmed) { form.submit(); }
+                });
+            });
+        });
+
+        document.querySelectorAll('.reopen-form').forEach(form => {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                Swal.fire({
+                    title: 'Réouvrir cet incident ?', text: "Le statut sera changé en 'Réouvert'.", icon: 'question',
+                    showCancelButton: true, confirmButtonColor: '#3085d6', cancelButtonColor: '#aaa',
+                    confirmButtonText: 'Oui, réouvrir', cancelButtonText: 'Non'
+                }).then((result) => {
+                    if (result.isConfirmed) { form.submit(); }
+                });
+            });
+        });
+
+      
+        const reportModal = document.getElementById('report-modal');
+        const reportModalTitle = document.getElementById('report-modal-title');
+        const reportModalContent = document.getElementById('report-modal-content');
+        const reportModalCloseBtn = document.getElementById('report-modal-close-btn');
+
+        const openReportModal = (button) => {
+            reportModalTitle.textContent = `Rapport de résolution : ${button.dataset.title}`;
+            reportModalContent.textContent = button.dataset.rapport;
+            reportModal.classList.remove('hidden');
+            reportModal.classList.add('flex');
+        };
+
+        const closeReportModal = () => {
+            reportModal.classList.remove('flex');
+            reportModal.classList.add('hidden');
+        };
+
+        document.querySelectorAll('.view-report-btn').forEach(button => {
+            button.addEventListener('click', () => openReportModal(button));
+        });
+        
+        reportModalCloseBtn.addEventListener('click', closeReportModal);
+        reportModal.addEventListener('click', e => { 
+            if (e.target === reportModal) closeReportModal(); 
+        });
+
+        // Logique de notation par étoiles
+        const token = document.getElementById('RequestVerificationToken').value;
+        document.querySelectorAll('.satisfaction-star').forEach(star => {
+            star.addEventListener('click', function() {
+                const container = this.closest('.satisfaction-container');
+                container.style.pointerEvents = 'none';
+                const incidentId = container.dataset.incidentId;
+                const note = this.dataset.note;
+
+                fetch(`/Utilisateur/NoterSatisfaction?id=${incidentId}&note=${note}`, {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': token }
+                })
+                .then(response => response.ok ? response.json() : Promise.reject('Request failed'))
+                .then(data => {
+                    let starsHtml = '';
+                    for (let i = 1; i <= note; i++) {
+                        starsHtml += '<i data-lucide="star" class="w-5 h-5 fill-current"></i>';
+                    }
+                    container.classList.remove('satisfaction-container');
+                    container.classList.add('text-yellow-400');
+                    container.innerHTML = starsHtml;
+                    lucide.createIcons();
+                    
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: data.message, showConfirmButton: false, timer: 3000 });
+                })
+                .catch(error => {
+                    Swal.fire({ icon: 'error', title: 'Oops...', text: 'Une erreur est survenue.' });
+                    container.style.pointerEvents = 'auto';
+                });
+            });
+        });
+    });
+    </script>
+}
