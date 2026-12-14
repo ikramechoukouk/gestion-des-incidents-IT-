@@ -26,3 +26,13 @@ appsettings.Development.json
 # Optional caches
 .cache/
 
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Local configuration and secrets
+appsettings.Development.json
+appsettings.*.local.json
+.env
